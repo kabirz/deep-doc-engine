@@ -33,8 +33,8 @@ build_html.py [--partial]    12 再跑一次出交付版 HTML（目录已含真�
 - 输出 `utf-8-sig`（带 BOM）。
 
 ### 打印（print_pdf.ps1 + print_merged.py）
-- Edge 探测两个固定路径（ProgramFiles 与 ProgramFiles(x86)），不查注册表。
-- `--headless --disable-gpu --no-pdf-header-footer --disable-extensions --print-to-pdf=<file URI>`；PowerShell `Start-Process` 拉起 + 轮询输出文件（700ms×300s）+ `WaitForExit(180s)`。**必须经 PowerShell**：直接 subprocess 会挂到运行中的 Edge 实例静默失败。ps1 保持纯 ASCII。
+- 浏览器探测：`nch.BROWSER`（`auto`=Edge 优先、Chrome 兜底；可指定 `edge`/`chrome`/exe 路径），安装位置候选 + PATH，不查注册表。
+- `--headless --disable-gpu --no-pdf-header-footer --disable-extensions --print-to-pdf=<file URI>`；PowerShell `Start-Process` 拉起 + 轮询输出文件（700ms×300s）+ `WaitForExit(180s)`。**必须经 PowerShell**：直接 subprocess 会挂到运行中的浏览器实例静默失败。ps1 保持纯 ASCII。
 - 分半：`--range=1:SPLIT` 与 `--range=SPLIT+1:99` 各打一份，PyMuPDF `insert_pdf` 合并、写元数据、`save(garbage=3, deflate=True)`。后半段为空（迷你书）时自动退化单次打印。
 
 ### 两遍法页码（toc_pages.py）
@@ -55,7 +55,7 @@ build_html.py [--partial]    12 再跑一次出交付版 HTML（目录已含真�
 | 末页深色残影块 | 分片打印残影 | sanitize_ghost 自动修；若未修到，检查其判定阈值（深色 RGB<0.22 且面积>30%宽/25%高、文字<200 字符） |
 | toc_pages --verify 漂移 | 页码未收敛 | 再跑一轮 build_all；连续两轮漂移→查是否新增了改变分页的内容（大图/大表） |
 | 书签缺章 | h2 折行/字号漂移出 18.75±1.0 门 | 检查该章 h2 是否过长折行、被缩小 |
-| Edge 打印 0 字节 | 挂到运行中实例 | 确认走 print_pdf.ps1（Start-Process）；关掉正在运行的 Edge 进程组 |
+| 浏览器打印 0 字节 | 挂到运行中实例 | 确认走 print_pdf.ps1（Start-Process）；关掉正在运行的浏览器进程组 |
 | build_html 报双重编码乱码 | 片段被按错误编码读入重写 | check_ids 的特征串检测（Ã©/锟/\ufffd）；用 utf-8 重存；`strip_bom.py` 清 BOM |
 
 ## 维护工具（不在主管线内）

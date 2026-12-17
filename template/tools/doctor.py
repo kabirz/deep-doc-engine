@@ -1,28 +1,36 @@
-r"""doctor.py — 构建环境体检：Python 依赖、Edge 打印链、CJK 字体。
+r"""doctor.py — 构建环境体检：Python 依赖、Chromium 系浏览器（Edge/Chrome）、CJK 字体。
 
-用法：python tools\doctor.py
-退出码：0=可以构建；1=致命缺失（Python 依赖）；2=Edge 缺失（仅 HTML/检查可用，打印不可用）。
+用法：python tools/doctor.py
+退出码：0=可以构建；1=致命缺失（Python 依赖）；2=无可用浏览器（仅 HTML/检查可用，打印不可用）。
 """
 import os
 import shutil
 import sys
 
-# Windows 常见 Edge 安装位置（print_pdf.ps1 实际拉起时也会再探测一次）
-EDGE_PATHS = [
-    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-    os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\Edge\Application\msedge.exe"),
+# Chromium 系浏览器候选（print_pdf.ps1 / nch.find_browser 按同序探测）
+BROWSERS = [
+    ("Edge", [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\Edge\Application\msedge.exe"),
+    ], ("msedge", "edge")),
+    ("Chrome", [
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+        os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+    ], ("chrome", "google-chrome", "chromium", "chromium-browser")),
 ]
 
 
-def find_edge():
-    for p in EDGE_PATHS:
-        if os.path.isfile(p):
-            return p
-    for name in ("msedge", "edge"):
-        w = shutil.which(name)
-        if w:
-            return w
+def find_browser():
+    for label, paths, names in BROWSERS:
+        for p in paths:
+            if p and os.path.isfile(p):
+                return label, p
+        for n in names:
+            w = shutil.which(n)
+            if w:
+                return label, w
     return None
 
 
@@ -43,12 +51,12 @@ def main():
         except Exception as e:
             fatal.append("%s 不可用：%s（%s）" % (mod, e, hint))
 
-    edge = find_edge()
-    if edge:
-        print("ok  Edge: %s" % edge)
+    found = find_browser()
+    if found:
+        print("ok  浏览器（打印用）: %s —— %s" % (found[1], found[0]))
     else:
-        print("!! 未找到 Microsoft Edge —— HTML 构建与各检查器可用，PDF 打印环节不可用")
-        print("   安装后重试；PowerShell 需能运行 print_pdf.ps1（默认执行策略受限时：")
+        print("!! 未找到 Edge/Chrome —— HTML 构建与各检查器可用，PDF 打印环节不可用")
+        print("   二选一安装即可；PowerShell 需能运行 print_pdf.ps1（执行策略受限时：")
         print("   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned）")
 
     # CJK 字体（打印链字体栈要求 CJK 打头；缺失会在数百页后触发整本回退宋体）
@@ -72,9 +80,9 @@ def main():
         for f in fatal:
             print("!! %s" % f)
         sys.exit(1)
-    code = 0 if edge else 2
+    code = 0 if found else 2
     print("")
-    print("体检完成%s" % ("" if edge else "：可构建 HTML，缺 Edge 无法打印 PDF"))
+    print("体检完成%s" % ("" if found else "：可构建 HTML，无 Edge/Chrome 无法打印 PDF"))
     sys.exit(code)
 
 

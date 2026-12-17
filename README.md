@@ -57,14 +57,14 @@ PLAN.md（章节规划）
 - 表格：深蓝表头 `#1e3a8a` 白字、斑马纹、无 class（构建器统一样式）；超宽表加 `class="wide"`（fixed 布局 + 打印 7.5pt）。
 - 提示框三件套 `.tip/.warn/.note`（绿/红/蓝左边条）。
 
-## 三、PDF 生成方法（Edge headless + PyMuPDF）
+## 三、PDF 生成方法（Chromium headless：Edge/Chrome + PyMuPDF）
 
 打印链专门对付 **Chromium 打印引擎的四个坑**：
 
 1. **整本等比缩小**：任一元素超出版心宽，整本被缩小（实测曾到 0.59~0.765）。修法：全局 `overflow-wrap:anywhere`、`pre` 用 `pre-wrap + overflow:clip` 禁横向滚动、宽表 `table.wide`；终检用 **h2 实测字号 / 18.75pt 设计值 ∈ [0.96, 1.04]** 间接测出缩放比，超标跑 `_overflow_probe.py`（`@media print` 换 `all` + 680px 视口 dump 每个元素的 `scrollWidth`）定位元凶。
 2. **长任务字体缓存退化**：数百页后半本整页宋体回退。修法：CSS 字体栈 **CJK 字体打头**（`"Microsoft YaHei"`）+ **分半打印合并**（`--range` 分两段各打一份 PDF，PyMuPDF `insert_pdf` 合并）。
 3. **分片残影**：末页遗留幽灵深色代码背景块。修法：`sanitize_ghost.py` 扫末 3 页深色大矩形，白块覆盖 `saveIncr()`。
-4. **拉起方式**：Edge 直接 subprocess 会挂到运行中实例静默失败；必须 PowerShell `Start-Process -Wait` 拉起（`print_pdf.ps1`，纯 ASCII，`--headless --no-pdf-header-footer --print-to-pdf=`）。
+4. **拉起方式**：浏览器直接 subprocess 会挂到运行中实例静默失败；必须 PowerShell `Start-Process -Wait` 拉起（`print_pdf.ps1`，纯 ASCII，`--headless --no-pdf-header-footer --print-to-pdf=`）。浏览器自动探测 Edge → Chrome，可用 `nch.BROWSER` 强制指定。
 
 **目录真实页码·两遍法**：首遍打印 → `toc_pages.py` 按字号门控（17.0~20.0pt）提取各章起始页写 `_toc_pages.json` → 重建 HTML（目录用真实页码）重打印 → `--verify` 断言两遍页码零漂移。
 
@@ -113,7 +113,7 @@ build_html → check_ids → tag_check → svg_check → line_check → cite_che
 ## 七、快速开始
 
 ```bat
-:: 环境体检（依赖 / Edge / 字体，一次报全）
+:: 环境体检（依赖 / Edge·Chrome 浏览器 / 字体，一次报全）
 python template\tools\doctor.py
 
 :: 初始化新工程（工具链零改动，只生成定制 nch.py + 替换封面占位符 + 示例章）
@@ -128,7 +128,7 @@ python tools\build_all.py --partial --skip-print
 python tools\build_all.py
 ```
 
-依赖：Python（pygments、pymupdf）+ Microsoft Edge（PDF 打印）。Windows 优先（Edge 探测、PowerShell 拉起），其余平台需替换打印环节。
+依赖：Python（pygments、pymupdf）+ Chromium 系浏览器（Microsoft Edge 或 Google Chrome，PDF 打印；`tools/nch.py` 的 `BROWSER` 可强制指定家族或 exe 路径）。Windows 优先（浏览器探测、PowerShell 拉起），其余平台需替换打印环节。
 
 ## 仓库结构
 

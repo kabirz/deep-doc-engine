@@ -1,5 +1,5 @@
 """print_merged.py — 分半打印 + pymupdf 合并（规避 Chromium 长任务字体缓存退化）
-流程：build part1/part2 HTML -> Edge 打印两份 -> 合并 -> 落 OUT_PDF
+流程：build part1/part2 HTML -> Chromium 系浏览器（Edge/Chrome）打印两份 -> 合并 -> 落 OUT_PDF
 用法：python print_merged.py [--verify]
 """
 import io, sys, os, subprocess
@@ -25,6 +25,11 @@ def main():
     import re
     bh = os.path.join(HERE, "build_html.py")
     ps = os.path.join(HERE, "print_pdf.ps1")
+    browser = nch.find_browser()
+    if not browser:
+        print("!! 未找到 Edge/Chrome，无法打印（运行 tools/doctor.py 体检，或在 nch.py 设 BROWSER）")
+        sys.exit(2)
+    print("打印浏览器: %s" % browser)
     # 后半段（>SPLIT 的章 + 附录）为空时退化单次打印（迷你书），避免打出空白半本
     later = []
     for f in nch.fragment_order():
@@ -34,12 +39,15 @@ def main():
     if later:
         sh([sys.executable, bh, "--range=1:%d" % SPLIT, "--out=" + PART1])
         sh([sys.executable, bh, "--range=%d:99" % (SPLIT + 1), "--out=" + PART2])
-        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps, "-InFile", PART1, "-OutFile", P1])
-        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps, "-InFile", PART2, "-OutFile", P2])
+        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
+            "-InFile", PART1, "-OutFile", P1, "-BrowserPath", browser])
+        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
+            "-InFile", PART2, "-OutFile", P2, "-BrowserPath", browser])
         parts = (P1, P2)
     else:
         sh([sys.executable, bh, "--out=" + PART1])
-        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps, "-InFile", PART1, "-OutFile", P1])
+        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
+            "-InFile", PART1, "-OutFile", P1, "-BrowserPath", browser])
         parts = (P1,)
     out = pymupdf.open()
     for p in parts:

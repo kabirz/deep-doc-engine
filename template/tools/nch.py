@@ -1,13 +1,53 @@
 """全书唯一的事实来源：书名、章数、篇结构、路径。所有工具 import 本文件。
 新工程只需改这个文件 + src/00_head.html 的封面，其余工具零改动。
 """
-import re, os
+import re, os, shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 
 # ── 引用源码树（cite_check 校验基准）；非源码类书籍设为 None 即跳过引用校验 ──
 KSRC = None    # 例：r"C:\Users\me\Documents\code\linux-7.1.1"
+
+# ── 打印浏览器（Chromium 系）：BROWSER="auto" 时 Edge 优先、Chrome 兜底；
+#    也可写 "edge"/"chrome"/"chromium" 强制家族，或直接写浏览器 exe 完整路径 ──
+BROWSER = "auto"
+
+_BROWSER_PATHS = {
+    "edge": [
+        os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), r"Microsoft\Edge\Application\msedge.exe"),
+        os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), r"Microsoft\Edge\Application\msedge.exe"),
+        os.path.join(os.environ["LOCALAPPDATA"], r"Microsoft\Edge\Application\msedge.exe") if os.environ.get("LOCALAPPDATA") else "",
+    ],
+    "chrome": [
+        os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), r"Google\Chrome\Application\chrome.exe"),
+        os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), r"Google\Chrome\Application\chrome.exe"),
+        os.path.join(os.environ["LOCALAPPDATA"], r"Google\Chrome\Application\chrome.exe") if os.environ.get("LOCALAPPDATA") else "",
+    ],
+}
+_BROWSER_NAMES = {
+    "edge": ("msedge", "edge"),
+    "chrome": ("chrome", "google-chrome", "chrome-stable", "chromium", "chromium-browser"),
+}
+
+def find_browser():
+    """返回打印用的浏览器可执行文件路径；找不到返回 None。
+    BROWSER 为已有文件路径时直接采用；"edge"/"chrome"/"chromium" 强制家族；
+    "auto"（默认）按 Edge → Chrome 探测。"""
+    b = str(BROWSER).strip()
+    if b and b.lower() not in ("auto", "edge", "chrome", "chromium"):
+        return b if os.path.isfile(b) else None
+    fams = ["edge", "chrome"] if b.lower() in ("", "auto") else \
+           ["chrome"] if b.lower() in ("chrome", "chromium") else ["edge"]
+    for fam in fams:
+        for c in _BROWSER_PATHS[fam]:
+            if c and os.path.isfile(c):
+                return c
+        for name in _BROWSER_NAMES[fam]:
+            w = shutil.which(name)
+            if w:
+                return w
+    return None
 
 # ── 书籍元信息（build_html 侧边栏/topbar/title、print_merged PDF 元数据共用）──
 BOOK_TITLE = "示例书名深度详解"

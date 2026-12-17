@@ -15,8 +15,8 @@ description: 用 deep-doc-engine 生产线撰写深度技术书籍/长篇技术�
 1. `C:\Users\jxwaz\Documents\code\deep-doc-engine\template`
 2. `git clone https://github.com/kabirz/deep-doc-engine` 后取其 `template/`
 
-Python 用 `C:\Users\jxwaz\venv\base\Scripts\python.exe`（需 pygments、pymupdf；PDF 需 Microsoft Edge）。
-**开写前先体检环境**：`python template\tools\doctor.py`（依赖缺失、Edge 不可用、字体回退风险一次报全）。
+Python 用 `C:\Users\jxwaz\venv\base\Scripts\python.exe`（需 pygments、pymupdf；PDF 打印需 Microsoft Edge 或 Google Chrome 二选一，`tools/nch.py` 的 `BROWSER` 可强制指定或写 exe 路径）。
+**开写前先体检环境**：`python template\tools\doctor.py`（依赖缺失、浏览器不可用、字体回退风险一次报全）。
 
 ## 工作流总览
 
