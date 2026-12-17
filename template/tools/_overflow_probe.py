@@ -1,5 +1,5 @@
 """_overflow_probe.py — 找出在打印版式下超宽的元素（把 @media print 换成 all，680px 视口量宽）
-用法：python _overflow_probe.py  ->  生成 _probe.html，再用 Edge --dump-dom 读取结果
+用法：python _overflow_probe.py  ->  生成 _probe.html，再用 Edge/Chrome --dump-dom 读取结果
 """
 import os, re, sys, subprocess, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -45,15 +45,13 @@ def make_probe():
 
 def main():
     make_probe()
-    edge = None
-    for c in [r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-              r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"]:
-        if os.path.exists(c):
-            edge = c; break
-    if not edge:
-        print("未找到 Edge"); sys.exit(2)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import nch
+    browser = nch.find_browser()
+    if not browser:
+        print("未找到 Edge/Chrome（见 tools/doctor.py 或设 nch.BROWSER）"); sys.exit(2)
     uri = "file:///" + PROBE.replace("\\", "/")
-    r = subprocess.run([edge, "--headless", "--disable-gpu", "--dump-dom",
+    r = subprocess.run([browser, "--headless", "--disable-gpu", "--dump-dom",
                         "--window-size=%d,900" % VIEW_W, "--virtual-time-budget=8000", uri],
                        capture_output=True, text=True, timeout=180)
     m = re.search(r"PROBE-BEGIN\n(.*?)\nPROBE-END", r.stdout, re.S)
