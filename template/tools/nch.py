@@ -18,11 +18,15 @@ _BROWSER_PATHS = {
         os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), r"Microsoft\Edge\Application\msedge.exe"),
         os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), r"Microsoft\Edge\Application\msedge.exe"),
         os.path.join(os.environ["LOCALAPPDATA"], r"Microsoft\Edge\Application\msedge.exe") if os.environ.get("LOCALAPPDATA") else "",
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        os.path.expanduser("~/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
     ],
     "chrome": [
         os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), r"Google\Chrome\Application\chrome.exe"),
         os.path.join(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"), r"Google\Chrome\Application\chrome.exe"),
         os.path.join(os.environ["LOCALAPPDATA"], r"Google\Chrome\Application\chrome.exe") if os.environ.get("LOCALAPPDATA") else "",
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     ],
 }
 _BROWSER_NAMES = {

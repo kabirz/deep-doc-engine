@@ -2,7 +2,7 @@
 流程：build part1/part2 HTML -> Chromium 系浏览器（Edge/Chrome）打印两份 -> 合并 -> 落 OUT_PDF
 用法：python print_merged.py [--verify]
 """
-import io, sys, os, subprocess
+import io, sys, os, shutil, subprocess
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -30,6 +30,11 @@ def main():
         print("!! 未找到 Edge/Chrome，无法打印（运行 tools/doctor.py 体检，或在 nch.py 设 BROWSER）")
         sys.exit(2)
     print("打印浏览器: %s" % browser)
+    # PowerShell：Windows 用系统自带 powershell 5.1，Linux/macOS 用 pwsh（需自行安装）
+    ps_exec = "powershell" if os.name == "nt" else "pwsh"
+    if os.name != "nt" and not shutil.which(ps_exec):
+        print("!! 未找到 %s（PowerShell Core）—— 非 Windows 平台打印需要它：https://aka.ms/pwsh-install" % ps_exec)
+        sys.exit(2)
     # 后半段（>SPLIT 的章 + 附录）为空时退化单次打印（迷你书），避免打出空白半本
     later = []
     for f in nch.fragment_order():
@@ -39,14 +44,14 @@ def main():
     if later:
         sh([sys.executable, bh, "--range=1:%d" % SPLIT, "--out=" + PART1])
         sh([sys.executable, bh, "--range=%d:99" % (SPLIT + 1), "--out=" + PART2])
-        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
+        sh([ps_exec, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
             "-InFile", PART1, "-OutFile", P1, "-BrowserPath", browser])
-        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
+        sh([ps_exec, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
             "-InFile", PART2, "-OutFile", P2, "-BrowserPath", browser])
         parts = (P1, P2)
     else:
         sh([sys.executable, bh, "--out=" + PART1])
-        sh(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
+        sh([ps_exec, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps,
             "-InFile", PART1, "-OutFile", P1, "-BrowserPath", browser])
         parts = (P1,)
     out = pymupdf.open()

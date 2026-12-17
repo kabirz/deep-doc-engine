@@ -1,6 +1,7 @@
 r"""doctor.py — 构建环境体检：Python 依赖、Chromium 系浏览器（Edge/Chrome）、CJK 字体。
 
 用法：python tools/doctor.py
+平台差异：Windows 查 msyh 字体；macOS 查 PingFang/Hiragino；Linux 走 fontconfig。
 退出码：0=可以构建；1=致命缺失（Python 依赖）；2=无可用浏览器（仅 HTML/检查可用，打印不可用）。
 """
 import os
@@ -13,11 +14,15 @@ BROWSERS = [
         r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
         r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
         os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\Edge\Application\msedge.exe"),
+        "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+        os.path.expanduser("~/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"),
     ], ("msedge", "edge")),
     ("Chrome", [
         r"C:\Program Files\Google\Chrome\Application\chrome.exe",
         r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
         os.path.expandvars(r"%LOCALAPPDATA%\Google\Chrome\Application\chrome.exe"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        os.path.expanduser("~/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"),
     ], ("chrome", "google-chrome", "chromium", "chromium-browser")),
 ]
 
@@ -67,10 +72,18 @@ def main():
         print(("ok  " if has_cjk else "!! ") +
               ("微软雅黑（msyh）在位" if has_cjk else
                "未找到微软雅黑 msyh —— 长任务字体回退风险，请安装后再打印"))
+    elif sys.platform == "darwin":
+        mac_fonts = ["/System/Library/Fonts/PingFang.ttc",
+                     "/System/Library/Fonts/Hiragino Sans GB.ttc",
+                     "/Library/Fonts/Arial Unicode.ttf"]
+        hit = [f for f in mac_fonts if os.path.isfile(f)]
+        print(("ok  " if hit else "!! ") +
+              ("macOS CJK 字体在位: " + "、".join(os.path.basename(f) for f in hit)
+               if hit else "未找到 macOS 自带 CJK 字体（PingFang/Hiragino）"))
     elif shutil.which("fc-list"):
         out = subprocess_cjk()
         print(("ok  " if out else "!! ") +
-              ("CJK 字体 %d 个（非 Windows 平台打印环节需自行替换，见 README）" % out
+              ("CJK 字体 %d 个（Linux 打印链需 pwsh + chromium 系浏览器，见 README）" % out
                if out else "未找到 CJK 字体（fc-list :lang=zh）"))
     else:
         print("!! 无 fontconfig，跳过字体检查")

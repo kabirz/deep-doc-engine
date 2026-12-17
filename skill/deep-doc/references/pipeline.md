@@ -33,8 +33,8 @@ build_html.py [--partial]    12 再跑一次出交付版 HTML（目录已含真�
 - 输出 `utf-8-sig`（带 BOM）。
 
 ### 打印（print_pdf.ps1 + print_merged.py）
-- 浏览器探测：`nch.BROWSER`（`auto`=Edge 优先、Chrome 兜底；可指定 `edge`/`chrome`/exe 路径），安装位置候选 + PATH，不查注册表。
-- `--headless --disable-gpu --no-pdf-header-footer --disable-extensions --print-to-pdf=<file URI>`；PowerShell `Start-Process` 拉起 + 轮询输出文件（700ms×300s）+ `WaitForExit(180s)`。**必须经 PowerShell**：直接 subprocess 会挂到运行中的浏览器实例静默失败。ps1 保持纯 ASCII。
+- 浏览器探测：`nch.BROWSER`（`auto`=Edge 优先、Chrome 兜底；可指定 `edge`/`chrome`/exe 路径），候选覆盖 Windows（Program Files/LOCALAPPDATA）、macOS（/Applications 下 .app）与 PATH，不查注册表。
+- `--headless --disable-gpu --no-pdf-header-footer --disable-extensions --print-to-pdf=<file URI>`；PowerShell `Start-Process` 拉起 + 轮询输出文件（700ms×300s）+ `WaitForExit(180s)`。**必须经 PowerShell**：直接 subprocess 会挂到运行中的浏览器实例静默失败。ps1 保持纯 ASCII，兼容 Windows PowerShell 5.1 与 pwsh 6+（非 Windows 上 `-WindowStyle` 不支持，已分支处理）。
 - 分半：`--range=1:SPLIT` 与 `--range=SPLIT+1:99` 各打一份，PyMuPDF `insert_pdf` 合并、写元数据、`save(garbage=3, deflate=True)`。后半段为空（迷你书）时自动退化单次打印。
 
 ### 两遍法页码（toc_pages.py）

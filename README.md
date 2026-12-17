@@ -128,7 +128,7 @@ python tools\build_all.py --partial --skip-print
 python tools\build_all.py
 ```
 
-依赖：Python（pygments、pymupdf）+ Chromium 系浏览器（Microsoft Edge 或 Google Chrome，PDF 打印；`tools/nch.py` 的 `BROWSER` 可强制指定家族或 exe 路径）。Windows 优先（浏览器探测、PowerShell 拉起），其余平台需替换打印环节。
+依赖：Python（pygments、pymupdf）+ Chromium 系浏览器（Microsoft Edge 或 Google Chrome，PDF 打印；`tools/nch.py` 的 `BROWSER` 可强制指定家族或 exe 路径）+ PowerShell（Windows 自带；Linux/macOS 需 pwsh，打印链按平台自动选 `powershell`/`pwsh`，浏览器候选覆盖 Windows/macOS .app/PATH）。
 
 ## 仓库结构
 
