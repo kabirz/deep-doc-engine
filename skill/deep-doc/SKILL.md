@@ -16,6 +16,7 @@ description: 用 deep-doc-engine 生产线撰写深度技术书籍/长篇技术�
 2. `git clone https://github.com/kabirz/deep-doc-engine` 后取其 `template/`
 
 Python 用 `C:\Users\jxwaz\venv\base\Scripts\python.exe`（需 pygments、pymupdf；PDF 需 Microsoft Edge）。
+**开写前先体检环境**：`python template\tools\doctor.py`（依赖缺失、Edge 不可用、字体回退风险一次报全）。
 
 ## 工作流总览
 
@@ -71,6 +72,7 @@ python tools\build_all.py --partial --min=2    :: 未写全时增量验证
 
 - `final_check`（页数 + 缩放比）与 `add_bookmarks`（书签数）必须 PASS；
 - 渲染样张抽查（`render_samples.py` 抽页存 `_shots/`）——封面、任一 SVG 章、宽表页、末页（查幽灵背景）；
+- 排版微调时可跑选配检查：`tools\blank_scan.py`（半空页）与 `tools\colon_check.py`（页尾悬空冒号）；
 - 交付物 = `<书名>.html` + `<书名>.pdf`（工程根目录），附页数/图数/书签数统计。
 
 ## 何时读哪份参考

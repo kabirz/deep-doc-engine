@@ -101,7 +101,7 @@ build_html → check_ids → tag_check → svg_check → line_check → cite_che
 | `fig_seq_check` | 图号章内从 1 严格递增 |
 | `final_check` | 页数下限 + 打印缩放比 0.96~1.04 |
 
-扩展检查器（按书选配，见 `skill/deep-doc/references/quality.md`）：`hist_check`（无依据版本说法）、`demo_check`（示例代码真实 WSL gcc 编译）、`blank_scan`（半空页）、`colon_check`（页尾悬空冒号）、`box_check`（SVG 绘制顺序遮挡关系）等。
+扩展检查器（按书选配，见 `skill/deep-doc/references/quality.md`）：`blank_scan`（半空页）与 `colon_check`（页尾悬空冒号）已随仓库内置，可直接运行；`hist_check`（无依据版本说法）、`demo_check`（示例代码真实 WSL gcc 编译）、`box_check`（SVG 绘制顺序遮挡关系）等按需实现。
 
 ## 六、多代理写作协作（FACTS 闭环）
 
@@ -113,6 +113,9 @@ build_html → check_ids → tag_check → svg_check → line_check → cite_che
 ## 七、快速开始
 
 ```bat
+:: 环境体检（依赖 / Edge / 字体，一次报全）
+python template\tools\doctor.py
+
 :: 初始化新工程（工具链零改动，只生成定制 nch.py + 替换封面占位符 + 示例章）
 python template\init_project.py --dir ..\my_doc --title "书名深度详解" --subtitle "副题" --nch 12
 
@@ -133,7 +136,7 @@ python tools\build_all.py
 ├── README.md                  # 本文档（方法论总结）
 ├── template/                  # 通用工程脚手架（init_project.py + tools/ + 规范模板）
 │   ├── init_project.py        # 一键初始化新工程
-│   ├── tools/                 # 21 个构建与检查脚本（nch.py 单点定制）
+│   ├── tools/                 # 24 个构建与检查脚本（nch.py 单点定制）
 │   ├── src/00_head.html       # 主题模板（CSS + 封面占位符）
 │   └── PLAN.md / AGENTS_STYLE.md / SVG_GUIDE.md / FACTS.md
 ├── skill/deep-doc/            # ZCode/Claude skill（AI 写书工作流）

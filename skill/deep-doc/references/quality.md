@@ -15,10 +15,15 @@
 
 ## 扩展检查器（按书选配，不在默认链）
 
+已内置（`tools/` 下直接可用）：
+
+- `blank_scan.py`：非章首页上半部就结束 = 大图/大表被 `break-inside:avoid` 整页推走（半空页）。`--ratio` 调阈值；章末页自然收尾自动豁免（`--strict` 关闭豁免）；统计自动忽略页眉页脚区（`--footer-cut`）。
+- `colon_check.py`：页尾最后一行以「：」结尾 = 引导句与图表被分页拆开。代码块内以冒号结尾的行请按输出清单人工排除。
+
+规划中（尚未实现，按需补充）：
+
 - `hist_check`：搜无依据版本说法（「X 新增」「旧内核」「5.x」等）——版本归属只允许 FACTS 白名单。**凡写源码史的书都该配**。
 - `demo_check`：抽出完整用户态示例，WSL gcc `-std=gnu11 -D_GNU_SOURCE -pthread` 编译（不运行）；内核模块跳过。
-- `blank_scan`：非章首页上半部就结束 = 大图/大表被 `break-inside:avoid` 整页推走（半空页）。
-- `colon_check`：页尾最后一行以「：」结尾 = 引导句与图表被分页拆开。
 - `box_check`：SVG 绘制顺序遮挡模拟（后画垫片可遮线；时序图竖直虚线在填充之下属常态不报）。
 - `attr_check`：line/rect/text 属性完整性（缺 x1/y1 等）。
 - `inline_check`/`wbr_long_ids`：未闭合 span 吞版面；超长标识符断行。
